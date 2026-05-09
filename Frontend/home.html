@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Home</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="home-page">
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-logo">📊 PortfolioIQ</div>
+
+    <nav class="sidebar-nav">
+        <div class="menu-item active" onclick="showPanel('dashboard')">
+            <span class="menu-icon">🏠</span>
+            <span class="menu-label">Dashboard</span>
+        </div>
+        <div class="menu-item" onclick="showPanel('gainers')">
+            <span class="menu-icon">🚀</span>
+            <span class="menu-label">Top Gainers</span>
+        </div>
+        <div class="menu-item" onclick="showPanel('losers')">
+            <span class="menu-icon">📉</span>
+            <span class="menu-label">Top Losers</span>
+        </div>
+        <div class="menu-item" onclick="window.open('/dashboard', '_blank')">
+            <span class="menu-icon">📈</span>
+            <span class="menu-label">Analyze Stocks</span>
+        </div>
+        <div class="menu-item" onclick="showPanel('info')">
+            <span class="menu-icon">ℹ️</span>
+            <span class="menu-label">About</span>
+        </div>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="menu-item logout" onclick="window.location.href='/'">
+            <span class="menu-icon">🚪</span>
+            <span class="menu-label">Logout</span>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+
+    <!-- Dashboard Panel -->
+    <div id="panel-dashboard" class="panel active">
+        <h1 class="panel-title">🏠 Dashboard</h1>
+        <p class="panel-sub">Live market overview of all tracked stocks</p>
+        <div class="overview-grid" id="overview-grid"></div>
+    </div>
+
+    <!-- Top Gainers Panel -->
+    <div id="panel-gainers" class="panel">
+        <h1 class="panel-title">🚀 Top Gainers</h1>
+        <p class="panel-sub">Stocks with highest average daily returns</p>
+        <div id="gainers-list" class="gl-list"></div>
+    </div>
+
+    <!-- Top Losers Panel -->
+    <div id="panel-losers" class="panel">
+        <h1 class="panel-title">📉 Top Losers</h1>
+        <p class="panel-sub">Stocks with lowest average daily returns</p>
+        <div id="losers-list" class="gl-list"></div>
+    </div>
+
+    <!-- About Panel -->
+    <div id="panel-info" class="panel">
+        <h1 class="panel-title">ℹ️ About PortfolioIQ</h1>
+        <p class="panel-sub">Smart risk analysis for Indian stocks</p>
+        <div class="about-grid">
+            <div class="about-item">
+                <span class="about-icon">⚡</span>
+                <strong>Risk Analysis</strong>
+                <p>Measure volatility of each stock using standard deviation of daily returns.</p>
+            </div>
+            <div class="about-item">
+                <span class="about-icon">📈</span>
+                <strong>Return Tracking</strong>
+                <p>Calculate average daily returns to understand growth potential.</p>
+            </div>
+            <div class="about-item">
+                <span class="about-icon">🎯</span>
+                <strong>Sharpe Ratio</strong>
+                <p>Evaluate risk-adjusted returns — higher is better for your portfolio.</p>
+            </div>
+            <div class="about-item">
+                <span class="about-icon">🔍</span>
+                <strong>Multi-Stock Compare</strong>
+                <p>Select multiple stocks and compare them side by side with charts and KPI cards.</p>
+            </div>
+            <div class="about-item">
+                <span class="about-icon">💰</span>
+                <strong>Price Tracking</strong>
+                <p>Track min, max and average prices over the analysis period.</p>
+            </div>
+            <div class="about-item">
+                <span class="about-icon">📊</span>
+                <strong>Visual Charts</strong>
+                <p>Interactive bar and line charts for easy visual comparison across stocks.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function showPanel(name) {
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll(".menu-item").forEach(m => m.classList.remove("active"));
+        document.getElementById("panel-" + name).classList.add("active");
+        event.currentTarget.classList.add("active");
+    }
+
+    // Open panel from query param (e.g. /home?panel=gainers)
+    const urlPanel = new URLSearchParams(window.location.search).get("panel");
+    if (urlPanel) {
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll(".menu-item").forEach(m => m.classList.remove("active"));
+        const target = document.getElementById("panel-" + urlPanel);
+        if (target) target.classList.add("active");
+        const menuItems = document.querySelectorAll(".menu-item");
+        const map = { dashboard: 0, gainers: 1, losers: 2, info: 4 };
+        if (map[urlPanel] !== undefined) menuItems[map[urlPanel]].classList.add("active");
+    }
+
+    const COLORS = ["#00c6ff", "#00ff99", "#ff6b6b", "#ffd700", "#ff9f43", "#a29bfe"];
+
+    fetch(window.location.origin + "/compare")
+    .then(r => r.json())
+    .then(data => {
+        const stocks = Object.keys(data);
+
+        // Dashboard overview cards
+        document.getElementById("overview-grid").innerHTML = stocks.map((s, i) => `
+            <div class="overview-card" style="border-left: 4px solid ${COLORS[i]}">
+                <div class="ov-name">${s}</div>
+                <div class="ov-price">₹${data[s].avg.toFixed(0)}</div>
+                <div class="ov-return ${data[s].return >= 0 ? 'pos' : 'neg'}">
+                    ${data[s].return >= 0 ? '▲' : '▼'} ${(data[s].return * 100).toFixed(2)}%
+                </div>
+                <div class="ov-risk">Risk: ${data[s].risk.toFixed(4)}</div>
+                <div class="ov-sharpe">Sharpe: ${data[s].sharpe.toFixed(3)}</div>
+            </div>
+        `).join("");
+
+        // Sort by return
+        const sorted = [...stocks].sort((a, b) => data[b].return - data[a].return);
+
+        // Gainers - all stocks sorted best to worst
+        document.getElementById("gainers-list").innerHTML = sorted.map((s, i) => `
+            <div class="gl-item">
+                <span class="gl-rank">#${i + 1}</span>
+                <div class="gl-info">
+                    <span class="gl-name">${s}</span>
+                    <span class="gl-price">Avg ₹${data[s].avg.toFixed(0)} &nbsp;|&nbsp; Risk: ${data[s].risk.toFixed(4)}</span>
+                </div>
+                <span class="gl-val ${data[s].return >= 0 ? 'pos' : 'neg'}">
+                    ${data[s].return >= 0 ? '▲' : '▼'} ${Math.abs(data[s].return * 100).toFixed(2)}%
+                </span>
+            </div>
+        `).join("");
+
+        // Losers - reversed
+        document.getElementById("losers-list").innerHTML = [...sorted].reverse().map((s, i) => `
+            <div class="gl-item">
+                <span class="gl-rank">#${i + 1}</span>
+                <div class="gl-info">
+                    <span class="gl-name">${s}</span>
+                    <span class="gl-price">Avg ₹${data[s].avg.toFixed(0)} &nbsp;|&nbsp; Risk: ${data[s].risk.toFixed(4)}</span>
+                </div>
+                <span class="gl-val ${data[s].return >= 0 ? 'pos' : 'neg'}">
+                    ${data[s].return >= 0 ? '▲' : '▼'} ${Math.abs(data[s].return * 100).toFixed(2)}%
+                </span>
+            </div>
+        `).join("");
+    });
+</script>
+</body>
+</html>

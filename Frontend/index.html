@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="login-page">
+
+<div class="phone-frame">
+    <div class="phone-screen">
+        <div class="login-logo">📊</div>
+        <h2 class="login-title">Portfolio Risk<br>Analysis</h2>
+        <p class="login-subtitle">Track. Analyze. Invest.</p>
+
+        <div class="input-group">
+            <span class="input-icon">✉️</span>
+            <input type="email" id="email" placeholder="Email">
+        </div>
+        <div class="input-group">
+            <span class="input-icon">📱</span>
+            <input type="text" id="phone" placeholder="Phone">
+        </div>
+        <div class="input-group">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="password" placeholder="Password">
+        </div>
+
+        <button class="btn-primary" onclick="login()">Login</button>
+        <button class="btn-secondary" onclick="register()">Create Account</button>
+
+        <p id="otp" class="otp-text"></p>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

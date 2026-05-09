@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Analyze Stocks</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="home-page">
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-logo">📊 PortfolioIQ</div>
+
+    <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="menu-item" onclick="window.location.href='/home?panel=dashboard'">
+            <span class="menu-icon">🏠</span>
+            <span class="menu-label">Dashboard</span>
+        </div>
+        <div class="menu-item" onclick="window.location.href='/home?panel=gainers'">
+            <span class="menu-icon">🚀</span>
+            <span class="menu-label">Top Gainers</span>
+        </div>
+        <div class="menu-item" onclick="window.location.href='/home?panel=losers'">
+            <span class="menu-icon">📉</span>
+            <span class="menu-label">Top Losers</span>
+        </div>
+        <div class="menu-item active" onclick="toggleSidebar()">
+            <span class="menu-icon">📈</span>
+            <span class="menu-label">Analyze Stocks</span>
+        </div>
+        <div class="menu-item" onclick="window.location.href='/home?panel=info'">
+            <span class="menu-icon">ℹ️</span>
+            <span class="menu-label">About</span>
+        </div>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="menu-item logout" onclick="window.location.href='/'">
+            <span class="menu-icon">🚪</span>
+            <span class="menu-label">Logout</span>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <h1 class="panel-title">📈 Analyze Stocks</h1>
+    <p class="panel-sub">Select one or more stocks to analyze risk, return and performance</p>
+
+    <div class="card">
+        <div class="checkbox-group">
+            <label><input type="checkbox" value="TCS" class="stock-checkbox"> TCS</label>
+            <label><input type="checkbox" value="INFY" class="stock-checkbox"> INFY</label>
+            <label><input type="checkbox" value="HDFCBANK" class="stock-checkbox"> HDFCBANK</label>
+            <label><input type="checkbox" value="DMART" class="stock-checkbox"> DMART</label>
+            <label><input type="checkbox" value="RELIANCE" class="stock-checkbox"> RELIANCE</label>
+            <label><input type="checkbox" value="NIFTY" class="stock-checkbox"> NIFTY</label>
+            <label><input type="checkbox" value="WIPRO" class="stock-checkbox"> WIPRO</label>
+            <label><input type="checkbox" value="ICICIBANK" class="stock-checkbox"> ICICIBANK</label>
+            <label><input type="checkbox" value="AXISBANK" class="stock-checkbox"> AXISBANK</label>
+            <label><input type="checkbox" value="SBIN" class="stock-checkbox"> SBIN</label>
+            <label><input type="checkbox" value="BAJFINANCE" class="stock-checkbox"> BAJFINANCE</label>
+            <label><input type="checkbox" value="MARUTI" class="stock-checkbox"> MARUTI</label>
+            <label><input type="checkbox" value="TATAMOTORS" class="stock-checkbox"> TATAMOTORS</label>
+            <label><input type="checkbox" value="TATASTEEL" class="stock-checkbox"> TATASTEEL</label>
+            <label><input type="checkbox" value="SUNPHARMA" class="stock-checkbox"> SUNPHARMA</label>
+            <label><input type="checkbox" value="DRREDDY" class="stock-checkbox"> DRREDDY</label>
+            <label><input type="checkbox" value="ONGC" class="stock-checkbox"> ONGC</label>
+            <label><input type="checkbox" value="POWERGRID" class="stock-checkbox"> POWERGRID</label>
+            <label><input type="checkbox" value="NTPC" class="stock-checkbox"> NTPC</label>
+            <label><input type="checkbox" value="ULTRACEMCO" class="stock-checkbox"> ULTRACEMCO</label>
+            <label><input type="checkbox" value="ASIANPAINT" class="stock-checkbox"> ASIANPAINT</label>
+            <label><input type="checkbox" value="NESTLEIND" class="stock-checkbox"> NESTLEIND</label>
+            <label><input type="checkbox" value="HINDUNILVR" class="stock-checkbox"> HINDUNILVR</label>
+            <label><input type="checkbox" value="KOTAKBANK" class="stock-checkbox"> KOTAKBANK</label>
+            <label><input type="checkbox" value="LT" class="stock-checkbox"> LT</label>
+            <label><input type="checkbox" value="TECHM" class="stock-checkbox"> TECHM</label>
+            <label><input type="checkbox" value="HCLTECH" class="stock-checkbox"> HCLTECH</label>
+            <label><input type="checkbox" value="ADANIPORTS" class="stock-checkbox"> ADANIPORTS</label>
+            <label><input type="checkbox" value="BAJAJFINSV" class="stock-checkbox"> BAJAJFINSV</label>
+        </div>
+
+        <div class="button-group">
+            <button onclick="analyzeSelected()">Analyze Selected</button>
+            <button onclick="compareAll()">Compare All</button>
+            <button onclick="selectAll()">Select All</button>
+            <button onclick="clearAll()">Clear All</button>
+        </div>
+    </div>
+
+    <div id="results-container" class="hidden">
+        <div id="kpi-container" class="kpi-container"></div>
+
+        <div class="charts-row" id="charts-row">
+            <div><canvas id="riskChart"></canvas></div>
+            <div><canvas id="returnChart"></canvas></div>
+            <div><canvas id="sharpeChart"></canvas></div>
+        </div>
+
+        <div class="price-chart-container">
+            <h3>Price Trends Comparison</h3>
+            <canvas id="priceChart" class="chart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+    let sidebarExpanded = true;
+    function toggleSidebar() {
+        sidebarExpanded = !sidebarExpanded;
+        const nav = document.getElementById('sidebar-nav');
+        const items = nav.querySelectorAll('.menu-item:not(.active)');
+        items.forEach(item => item.style.display = sidebarExpanded ? 'flex' : 'none');
+    }
+    // Hide other menus by default on load
+    toggleSidebar();
+</script>
+</body>
+</html>
